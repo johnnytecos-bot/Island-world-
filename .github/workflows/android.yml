@@ -31,12 +31,12 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # Android SDK is already installed on GitHub's Ubuntu runner.
+      # Do not use android-actions/setup-android here.
 
-      - name: Install required Android SDK packages
+      - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null
+          yes | sdkmanager --licenses
           sdkmanager --install "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Set up Gradle cache
@@ -48,10 +48,10 @@ jobs:
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Verify APK output
+      - name: Verify APK
         run: test -s app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload debug APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: island-world-stage1-debug-apk
