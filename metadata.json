@@ -1,0 +1,6 @@
+{
+  "name": "Island World",
+  "description": "Stage 1 native Android 3D tropical island exploration foundation built with Kotlin and Google Filament 1.81.2.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

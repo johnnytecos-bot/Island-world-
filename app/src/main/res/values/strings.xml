@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Island World</string>
+    <string name="island_title">ISLAND WORLD</string>
+    <string name="island_subtitle">Stage 1 · Tropical Island</string>
+    <string name="quality_balanced">Balanced</string>
+    <string name="reset_camera_desc">Reset camera view</string>
+</resources>

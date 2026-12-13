@@ -1,0 +1,19 @@
+# Gradle & Android build artifacts
+.gradle/
+build/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE files
+.idea/
+*.iml
+.DS_Store
+
+# Legacy/web template artifacts if unused
+node_modules/
+dist/
+*.log
