@@ -36,9 +36,15 @@ class FilamentMaterialFactory(
         val vertexSource = readAssetText("shaders/island_terrain.vert.glsl")
         val fragmentSource = readAssetText("shaders/island_terrain.frag.glsl")
 
+        val targetApi = if (engine.backend == Engine.Backend.VULKAN) {
+            MaterialBuilder.TargetApi.VULKAN
+        } else {
+            MaterialBuilder.TargetApi.OPENGL
+        }
+
         val matPackage = MaterialBuilder()
             .platform(MaterialBuilder.Platform.MOBILE)
-            .targetApi(MaterialBuilder.TargetApi.OPENGL)
+            .targetApi(targetApi)
             .name("IslandTerrain")
             .shading(MaterialBuilder.Shading.LIT)
             .blending(MaterialBuilder.BlendingMode.OPAQUE)
@@ -69,9 +75,15 @@ class FilamentMaterialFactory(
         val vertexSource = readAssetText("shaders/ocean_water.vert.glsl")
         val fragmentSource = readAssetText("shaders/ocean_water.frag.glsl")
 
+        val targetApi = if (engine.backend == Engine.Backend.VULKAN) {
+            MaterialBuilder.TargetApi.VULKAN
+        } else {
+            MaterialBuilder.TargetApi.OPENGL
+        }
+
         val matPackage = MaterialBuilder()
             .platform(MaterialBuilder.Platform.MOBILE)
-            .targetApi(MaterialBuilder.TargetApi.OPENGL)
+            .targetApi(targetApi)
             .name("OceanWater")
             .shading(MaterialBuilder.Shading.LIT)
             .blending(MaterialBuilder.BlendingMode.TRANSPARENT)

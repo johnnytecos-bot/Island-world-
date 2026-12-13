@@ -55,8 +55,8 @@ fragment {
         float grassPatch = detailA.g * 0.6 + detailB.g * 0.4;
 
         // Subtle tangent-space normal perturbation for sand ripples & turf texture
-        float nx = (detailA.a - 0.5) * 0.14 + (detailB.a - 0.5) * 0.08;
-        float ny = (detailB.r - 0.5) * 0.14 + (detailA.r - 0.5) * 0.08;
+        float nx = (detailA.a - 0.5) * 0.16 + (detailB.a - 0.5) * 0.09;
+        float ny = (detailB.r - 0.5) * 0.16 + (detailA.r - 0.5) * 0.09;
         float normalStrength = mix(0.35, 1.0, smoothstep(-0.3, 1.5, worldY));
         material.normal = normalize(vec3(nx * normalStrength, ny * normalStrength, 1.0));
 

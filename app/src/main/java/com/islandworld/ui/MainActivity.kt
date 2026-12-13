@@ -64,6 +64,13 @@ class MainActivity : Activity() {
         insetsController.hide(WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.navigationBars())
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            configureImmersiveWindow()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         engineController?.onResume()

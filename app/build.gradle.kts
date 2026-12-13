@@ -64,7 +64,7 @@ dependencies {
     implementation("com.google.android.filament:filament-utils-android:$filamentVersion")
     implementation("com.google.android.filament:filamat-android:$filamentVersion")
 
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.0")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:2.4.10")
     implementation("androidx.core:core-ktx:1.19.0")
     implementation("androidx.annotation:annotation:1.10.0")
 }

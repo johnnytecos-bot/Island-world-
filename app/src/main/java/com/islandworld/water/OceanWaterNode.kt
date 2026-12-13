@@ -75,7 +75,7 @@ class OceanWaterNode(
     }
 
     fun destroy() {
-        scene.removeEntity(renderableEntity)
+        scene.remove(renderableEntity)
         engine.destroyEntity(renderableEntity)
         EntityManager.get().destroy(renderableEntity)
         engine.destroyVertexBuffer(mesh.vertexBuffer)
@@ -135,6 +135,7 @@ class OceanWaterNode(
             .levels(0xff)
             .sampler(Texture.Sampler.SAMPLER_2D)
             .format(Texture.InternalFormat.RGBA8)
+            .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE)
             .build(engine)
 
         val descriptor = Texture.PixelBufferDescriptor(

@@ -44,7 +44,7 @@ vertex {
     void materialVertex(inout MaterialVertexInputs material) {
         float3 pos = getPosition().xyz;
         float t = materialParams.time;
-        float4 vc = getColor();
+        float4 vc = material.color;
         float waveMask = vc.g;
         float approxDepth = vc.b;
 

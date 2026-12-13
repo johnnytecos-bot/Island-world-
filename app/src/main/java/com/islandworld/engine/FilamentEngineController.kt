@@ -51,6 +51,7 @@ class FilamentEngineController(
     private var currentQuality: GraphicsQuality = GraphicsQuality.BALANCED
     private var startTimeNanos: Long = 0L
     private var lastFrameNanos: Long = 0L
+    private var isFrameLoopRunning: Boolean = false
     private var isDestroyed: Boolean = false
 
     init {
@@ -82,8 +83,8 @@ class FilamentEngineController(
         applyQuality(quality)
     }
 
-    private fun applyQuality(quality: GraphicsQuality) {
-        when (quality) {
+    private fun applyQuality(preset: GraphicsQuality) {
+        when (preset) {
             GraphicsQuality.PERFORMANCE -> {
                 view.antiAliasing = View.AntiAliasing.FXAA
                 view.shadowType = View.ShadowType.PCF
@@ -137,7 +138,7 @@ class FilamentEngineController(
                 setMsaaSafely(enabled = true, samples = 2)
             }
         }
-        worldCoordinator.applyQualityPreset(quality)
+        worldCoordinator.applyQualityPreset(preset)
     }
 
     private fun setMsaaSafely(enabled: Boolean, samples: Int) {
@@ -155,14 +156,16 @@ class FilamentEngineController(
     }
 
     fun onResume() {
-        if (!isDestroyed) {
+        if (!isDestroyed && !isFrameLoopRunning) {
             lastFrameNanos = 0L
+            isFrameLoopRunning = true
             frameScheduler.post()
         }
     }
 
     fun onPause() {
-        if (!isDestroyed) {
+        if (!isDestroyed && isFrameLoopRunning) {
+            isFrameLoopRunning = false
             frameScheduler.remove()
         }
     }
@@ -170,11 +173,18 @@ class FilamentEngineController(
     fun destroy() {
         if (isDestroyed) return
         isDestroyed = true
+        isFrameLoopRunning = false
 
         frameScheduler.remove()
         uiHelper.detach()
 
         worldCoordinator.destroy()
+
+        swapChain?.let {
+            engine.destroySwapChain(it)
+            swapChain = null
+        }
+        engine.flushAndWait()
 
         engine.destroyRenderer(renderer)
         engine.destroyView(view)

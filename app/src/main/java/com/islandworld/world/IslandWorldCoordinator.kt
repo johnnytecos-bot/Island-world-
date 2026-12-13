@@ -52,6 +52,15 @@ class IslandWorldCoordinator(
     // Warm late-morning tropical sun casting soft depth across hills and sandy coves
     private val sunDirection = floatArrayOf(-0.62f, -0.58f, 0.52f)
 
+    private val sunShadowOptions = LightManager.ShadowOptions().apply {
+        mapSize = 1024
+        shadowCascades = 2
+        setCascadeSplitPositions(0.28f, 0.55f, 0.85f)
+        shadowFar = 260f
+        constantBias = 0.002f
+        normalBias = 0.8f
+    }
+
     init {
         materials = FilamentMaterialFactory(assets, engine).buildAll()
         terrainMaterial = materials.terrainMaterial
@@ -72,15 +81,6 @@ class IslandWorldCoordinator(
         view.colorGrading = colorGrading
 
         configureAtmosphericFog()
-    }
-
-    private val sunShadowOptions = LightManager.ShadowOptions().apply {
-        mapSize = 1024
-        shadowCascades = 2
-        setCascadeSplitPositions(0.28f, 0.55f, 0.85f)
-        shadowFar = 260f
-        constantBias = 0.002f
-        normalBias = 0.8f
     }
 
     private fun setupDirectionalSun() {
@@ -136,7 +136,7 @@ class IslandWorldCoordinator(
         terrainNode.destroy()
         skyEnvironment.destroy()
 
-        scene.removeEntity(sunLightEntity)
+        scene.remove(sunLightEntity)
         engine.destroyEntity(sunLightEntity)
         EntityManager.get().destroy(sunLightEntity)
 

@@ -147,9 +147,9 @@ class FreeOrbitCameraController(
         // Camera forward projected onto XZ plane
         val forwardX = -cos(currentYaw)
         val forwardZ = -sin(currentYaw)
-        // Camera right on XZ plane
-        val rightX = -sin(currentYaw)
-        val rightZ = cos(currentYaw)
+        // Camera right on XZ plane (forward x up)
+        val rightX = sin(currentYaw)
+        val rightZ = -cos(currentYaw)
 
         val deltaX = (-rightX * dx + forwardX * dy) * panScale
         val deltaZ = (-rightZ * dx + forwardZ * dy) * panScale

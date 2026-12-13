@@ -45,18 +45,19 @@ class SkyEnvironmentNode(
         var builtSkybox: Skybox? = null
         var builtIbl: IndirectLight? = null
 
-        try {
-            val equirect = createProceduralSkyEquirectTexture(toSunX, toSunY, toSunZ)
-            val context = IBLPrefilterContext(engine)
-            val equirectToCube = IBLPrefilterContext.EquirectangularToCubemap(context)
-            val skyCube = equirectToCube.run(equirect)
-            equirectToCube.destroy()
-            engine.destroyTexture(equirect)
+        var equirect: Texture? = null
+        var context: IBLPrefilterContext? = null
+        var equirectToCube: IBLPrefilterContext.EquirectangularToCubemap? = null
+        var specularFilter: IBLPrefilterContext.SpecularFilter? = null
 
-            val specularFilter = IBLPrefilterContext.SpecularFilter(context)
+        try {
+            equirect = createProceduralSkyEquirectTexture(toSunX, toSunY, toSunZ)
+            context = IBLPrefilterContext(engine)
+            equirectToCube = IBLPrefilterContext.EquirectangularToCubemap(context)
+            val skyCube = equirectToCube.run(equirect)
+
+            specularFilter = IBLPrefilterContext.SpecularFilter(context)
             val reflections = specularFilter.run(skyCube)
-            specularFilter.destroy()
-            context.destroy()
 
             skyboxCubemap = skyCube
             reflectionCubemap = reflections
@@ -88,6 +89,11 @@ class SkyEnvironmentNode(
             reflectionCubemap?.let { engine.destroyTexture(it) }
             skyboxCubemap = null
             reflectionCubemap = null
+        } finally {
+            specularFilter?.destroy()
+            equirectToCube?.destroy()
+            context?.destroy()
+            equirect?.let { engine.destroyTexture(it) }
         }
 
         if (builtSkybox == null || builtIbl == null) {
@@ -148,8 +154,9 @@ class SkyEnvironmentNode(
             for (px in 0 until width) {
                 val u = (px + 0.5f) / width
                 val theta = (u - 0.5f) * (2f * PI.toFloat())
-                val dirX = sinPhi * cos(theta)
-                val dirZ = sinPhi * sin(theta)
+                // Matches Filament EquirectangularToCubemap (mirror = true) so skybox sun aligns with sunDirection
+                val dirX = -sinPhi * sin(theta)
+                val dirZ = sinPhi * cos(theta)
 
                 val (r, g, b) = evaluateSkyRadiance(
                     dirX, dirY, dirZ,
@@ -171,6 +178,7 @@ class SkyEnvironmentNode(
             .levels(0xff)
             .sampler(Texture.Sampler.SAMPLER_2D)
             .format(Texture.InternalFormat.RGBA16F)
+            .usage(Texture.Usage.DEFAULT or Texture.Usage.GEN_MIPMAPPABLE)
             .build(engine)
 
         val descriptor = Texture.PixelBufferDescriptor(
@@ -179,6 +187,7 @@ class SkyEnvironmentNode(
             Texture.Type.HALF
         )
         texture.setImage(engine, 0, descriptor)
+        texture.generateMipmaps(engine)
         return texture
     }
 
