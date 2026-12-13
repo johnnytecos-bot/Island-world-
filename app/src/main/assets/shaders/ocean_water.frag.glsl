@@ -18,34 +18,34 @@ void material(inout MaterialInputs material) {
 
     prepareMaterial(material);
 
-    vec3 shallowTurquoise = vec3(0.11, 0.62, 0.60);
-    vec3 midLagoonTeal    = vec3(0.025, 0.30, 0.42);
-    vec3 deepOceanBlue    = vec3(0.010, 0.085, 0.21);
+    vec3 shallowTurquoise = vec3(0.095, 0.59, 0.57);
+    vec3 midLagoonTeal    = vec3(0.022, 0.28, 0.40);
+    vec3 deepOceanBlue    = vec3(0.008, 0.075, 0.19);
 
-    float midMix = smoothstep(0.35, 3.8, depthMeters);
-    float deepMix = smoothstep(3.2, 9.8, depthMeters);
+    float midMix = smoothstep(0.30, 3.6, depthMeters);
+    float deepMix = smoothstep(3.0, 9.6, depthMeters);
 
     vec3 waterColor = mix(shallowTurquoise, midLagoonTeal, midMix);
     waterColor = mix(waterColor, deepOceanBlue, deepMix);
 
-    float crestGlow = clamp(waveCrest * 3.5 + 0.3, 0.0, 1.0) * (1.0 - deepMix * 0.6);
-    waterColor += vec3(0.012, 0.055, 0.065) * crestGlow;
+    float crestGlow = clamp(waveCrest * 3.2 + 0.28, 0.0, 1.0) * (1.0 - deepMix * 0.65);
+    waterColor += vec3(0.010, 0.048, 0.058) * crestGlow;
 
     float foamNoise = nSample1.b * 0.6 + nSample2.b * 0.4;
-    float washPhase = sin(depthMeters * 11.5 - t * 2.2 + foamNoise * 3.2);
-    float primarySurf = smoothstep(0.55, 0.04, depthMeters) * smoothstep(0.28, 0.72, foamNoise + 0.15);
-    float secondaryRipple = smoothstep(1.35, 0.25, depthMeters) * smoothstep(0.55, 0.92, washPhase * 0.5 + 0.5) * smoothstep(0.42, 0.85, foamNoise);
-    float foamMask = clamp(primarySurf * 0.85 + secondaryRipple * 0.45, 0.0, 1.0) * insideDomain;
+    float washPhase = sin(depthMeters * 9.0 - t * 1.65 + foamNoise * 3.5);
+    float primarySurf = smoothstep(0.45, 0.03, depthMeters) * smoothstep(0.32, 0.72, foamNoise + 0.16);
+    float secondaryRipple = smoothstep(1.15, 0.22, depthMeters) * smoothstep(0.58, 0.94, washPhase * 0.5 + 0.5) * smoothstep(0.44, 0.84, foamNoise);
+    float foamMask = clamp(primarySurf * 0.78 + secondaryRipple * 0.38, 0.0, 1.0) * insideDomain;
 
-    float waterAlpha = mix(0.16, 0.82, smoothstep(0.02, 2.8, depthMeters));
-    waterAlpha = mix(waterAlpha, 0.97, smoothstep(2.8, 8.5, depthMeters));
-    waterAlpha = clamp(max(waterAlpha, foamMask * 0.92), 0.0, 0.99);
+    float waterAlpha = mix(0.15, 0.80, smoothstep(0.02, 2.7, depthMeters));
+    waterAlpha = mix(waterAlpha, 0.97, smoothstep(2.7, 8.5, depthMeters));
+    waterAlpha = clamp(max(waterAlpha, foamMask * 0.88), 0.0, 0.99);
 
-    vec3 foamColor = vec3(0.86, 0.91, 0.92);
-    vec3 finalRgb = mix(waterColor, foamColor, foamMask * 0.82);
+    vec3 foamColor = vec3(0.88, 0.92, 0.93);
+    vec3 finalRgb = mix(waterColor, foamColor, foamMask * 0.78);
 
     material.baseColor = vec4(finalRgb * waterAlpha, waterAlpha);
-    material.roughness = mix(0.065, 0.45, foamMask);
+    material.roughness = mix(0.055, 0.44, foamMask);
     material.metallic = 0.0;
-    material.reflectance = mix(0.62, 0.30, foamMask);
+    material.reflectance = mix(0.65, 0.30, foamMask);
 }

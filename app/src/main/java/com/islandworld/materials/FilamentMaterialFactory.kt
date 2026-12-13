@@ -15,6 +15,7 @@ class FilamentMaterialFactory(
 ) {
     data class CompiledMaterials(
         val terrainMaterial: Material,
+        val coastalRockMaterial: Material,
         val oceanMaterial: Material
     )
 
@@ -22,9 +23,11 @@ class FilamentMaterialFactory(
         MaterialBuilder.init()
         return try {
             val terrainMaterial = buildTerrainMaterial()
+            val coastalRockMaterial = buildCoastalRockMaterial()
             val oceanMaterial = buildOceanMaterial()
             CompiledMaterials(
                 terrainMaterial = terrainMaterial,
+                coastalRockMaterial = coastalRockMaterial,
                 oceanMaterial = oceanMaterial
             )
         } finally {
@@ -67,6 +70,38 @@ class FilamentMaterialFactory(
             .build(engine)
 
         check(matPackage.isValid) { "Failed to compile IslandTerrain Filament material." }
+        val buffer = matPackage.buffer
+        return Material.Builder().payload(buffer, buffer.remaining()).build(engine)
+    }
+
+    private fun buildCoastalRockMaterial(): Material {
+        val vertexSource = readAssetText("shaders/coastal_rock.vert.glsl")
+        val fragmentSource = readAssetText("shaders/coastal_rock.frag.glsl")
+
+        val targetApi = if (engine.backend == Engine.Backend.VULKAN) {
+            MaterialBuilder.TargetApi.VULKAN
+        } else {
+            MaterialBuilder.TargetApi.OPENGL
+        }
+
+        val matPackage = MaterialBuilder()
+            .platform(MaterialBuilder.Platform.MOBILE)
+            .targetApi(targetApi)
+            .name("CoastalRock")
+            .shading(MaterialBuilder.Shading.LIT)
+            .blending(MaterialBuilder.BlendingMode.OPAQUE)
+            .specularAntiAliasing(true)
+            .flipUV(false)
+            .require(MaterialBuilder.VertexAttribute.UV0)
+            .require(MaterialBuilder.VertexAttribute.COLOR)
+            .variable(MaterialBuilder.Variable.CUSTOM0, "rockInfo")
+            .parameter("seaLevel", MaterialBuilder.UniformType.FLOAT)
+            .materialVertex(vertexSource)
+            .material(fragmentSource)
+            .optimization(MaterialBuilder.Optimization.NONE)
+            .build(engine)
+
+        check(matPackage.isValid) { "Failed to compile CoastalRock Filament material." }
         val buffer = matPackage.buffer
         return Material.Builder().payload(buffer, buffer.remaining()).build(engine)
     }

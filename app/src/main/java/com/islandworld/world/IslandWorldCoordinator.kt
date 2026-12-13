@@ -12,6 +12,7 @@ import com.google.android.filament.Scene
 import com.google.android.filament.View
 import com.islandworld.engine.GraphicsQuality
 import com.islandworld.materials.FilamentMaterialFactory
+import com.islandworld.terrain.CoastalRocksNode
 import com.islandworld.terrain.IslandTerrainNode
 import com.islandworld.terrain.TerrainConfig
 import com.islandworld.terrain.TerrainHeightMap
@@ -38,10 +39,12 @@ class IslandWorldCoordinator(
 
     private val materials: FilamentMaterialFactory.CompiledMaterials
     private val terrainMaterial: Material
+    private val coastalRockMaterial: Material
     private val oceanMaterial: Material
 
     private val skyEnvironment: SkyEnvironmentNode
     private val terrainNode: IslandTerrainNode
+    private val coastalRocksNode: CoastalRocksNode
     private val oceanNode: OceanWaterNode
 
     @Entity
@@ -64,6 +67,7 @@ class IslandWorldCoordinator(
     init {
         materials = FilamentMaterialFactory(assets, engine).buildAll()
         terrainMaterial = materials.terrainMaterial
+        coastalRockMaterial = materials.coastalRockMaterial
         oceanMaterial = materials.oceanMaterial
 
         skyEnvironment = SkyEnvironmentNode(engine, sunDirection)
@@ -73,6 +77,7 @@ class IslandWorldCoordinator(
         setupDirectionalSun()
 
         terrainNode = IslandTerrainNode(engine, scene, terrainMaterial, heightMap)
+        coastalRocksNode = CoastalRocksNode(engine, scene, coastalRockMaterial, heightMap)
         oceanNode = OceanWaterNode(engine, scene, oceanMaterial, heightMap, oceanConfig)
 
         colorGrading = ColorGrading.Builder()
@@ -133,6 +138,7 @@ class IslandWorldCoordinator(
 
     fun destroy() {
         oceanNode.destroy()
+        coastalRocksNode.destroy()
         terrainNode.destroy()
         skyEnvironment.destroy()
 
@@ -142,6 +148,7 @@ class IslandWorldCoordinator(
 
         engine.destroyColorGrading(colorGrading)
         engine.destroyMaterial(oceanMaterial)
+        engine.destroyMaterial(coastalRockMaterial)
         engine.destroyMaterial(terrainMaterial)
     }
 }
